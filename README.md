@@ -12,9 +12,11 @@ Master 1 mini project, Group 1.
 **Assigned models:** SARIMA, SARIMAX
 
 The goal is to forecast daily surface PM2.5 concentrations at ground stations around the Mediterranean from
-satellite and reanalysis data (aerosol optical depth, NO2, CO, O3, temperature, pressure, wind). This repository
-currently covers the first milestone: data audit, exploration, time-series analysis and leakage-free preprocessing.
-The models assigned to the group, SARIMA and SARIMAX, come next.
+satellite and reanalysis data (aerosol optical depth, NO2, CO, O3, temperature, pressure, wind). The repository
+has two parts:
+
+- **Part 1** (root folders): data audit, exploration, time-series analysis and leakage-free preprocessing.
+- **Part 2** ([`part2/`](part2/README.md)): training, validation and final test of SARIMA and SARIMAX.
 
 ## Data
 
@@ -70,6 +72,13 @@ results/                result tables (CSV)
 figures/                plots
 reports/                technical report
 presentation/           slides
+part2/                  Part 2: SARIMA / SARIMAX training, validation and test (see part2/README.md)
+  data/                 shared cleaned dataset and official folds
+  src/                  pipeline (run.py) and PDF report builder
+  results/              scores, hyperparameters, predictions, figures
+  report/               Part2_Report.pdf (auto-generated summary)
+  Part2_Report_SARIMA_SARIMAX.pdf   written report for Part 2
+  SARIMA_SARIMAX_Part2.ipynb
 ```
 
 ## Method
@@ -122,9 +131,39 @@ stricter rule of 365 days and 50% coverage would keep too few.
 
 When reading generated CSV files, pass `float_precision="round_trip"` to `pd.read_csv` to recover the exact values.
 
+## Part 2: SARIMA and SARIMAX
+
+```bash
+cd part2
+pip install -r requirements.txt
+python src/run.py        # about 10-15 minutes
+```
+
+Part 2 runs on its own data folder (`part2/data/`: shared cleaned dataset and the official temporal, spatial and
+standard folds) and writes everything to `part2/results/` and `part2/report/Part2_Report.pdf`. The written report is
+`part2/Part2_Report_SARIMA_SARIMAX.pdf`. The models are a
+regional daily baseline: one SARIMA / SARIMAX model on the daily mean of the training stations, evaluated on the
+five temporal, five spatial and five standard folds, a learning curve and the final test period. The protocol,
+results and limitations are in [`part2/README.md`](part2/README.md) and the notebook
+`part2/SARIMA_SARIMAX_Part2.ipynb`.
+
+| Scheme | SARIMA RMSE | SARIMAX RMSE | SARIMA MAE | SARIMAX MAE |
+| --- | --- | --- | --- | --- |
+| temporal CV (mean of 5 folds, main criterion) | 10.32 | 10.31 | 5.09 | 5.19 |
+| spatial CV (mean of 5 folds) | 10.05 | 10.13 | 4.82 | 4.91 |
+| standard CV (mean of 5 folds, diagnostic) | 9.96 | 10.06 | 4.74 | 4.85 |
+| final test (2025-01 to 2026-04) | 6.92 | 6.99 | 4.84 | 4.99 |
+
+Units: µg/m³. BIC selects SARIMA (1,0,1) and SARIMAX (0,0,0) with exogenous inputs; weekly seasonality is never
+supported. R² is close to 0 in every scheme: the regional baseline does not beat the mean level, and SARIMAX gives
+no gain over SARIMA when its future inputs are monthly climatologies. Shuffled CV is slightly optimistic compared
+with temporal CV.
+
+`src/sarima.py` and `scripts/run_sarima.py` contain a station-level version (one model per station, one-step-ahead
+forecasts). Only its order search (`results/order_search_SARIMA.csv`) has been run so far.
+
 ## Next steps
 
-- SARIMA and SARIMAX per station, evaluated on the saved temporal folds
-- Comparison with baselines (RMSE, MAE, R², Wilcoxon tests)
-- Ablation by feature family and permutation importance
-- Technical report and presentation
+- Station-specific SARIMA / SARIMAX (full run of `scripts/run_sarima.py`)
+- Statistical tests between models (Wilcoxon on fold / station errors), ablation by feature family
+- Explainability (optional step of the protocol)
