@@ -156,7 +156,9 @@ results and limitations are in [`part2/README.md`](part2/README.md) and the note
 
 Units: µg/m³. BIC selects SARIMA (1,0,1) and SARIMAX (0,0,0) with exogenous inputs; weekly seasonality is never
 supported. R² is close to 0 in every scheme: the regional baseline does not beat the mean level, and SARIMAX gives
-no gain over SARIMA when its future inputs are monthly climatologies. Shuffled CV is slightly optimistic compared
+no gain over SARIMA when its future inputs are monthly climatologies. Paired Wilcoxon tests (Holm-corrected) show
+no significant difference in CV, and a small but significant advantage for SARIMA on the final test
+(about 0.1 µg/m³). Shuffled CV is slightly optimistic compared
 with temporal CV.
 
 `src/sarima.py` and `scripts/run_sarima.py` contain a station-level version (one model per station, one-step-ahead
@@ -165,5 +167,5 @@ forecasts). Only its order search (`results/order_search_SARIMA.csv`) has been r
 ## Next steps
 
 - Station-specific SARIMA / SARIMAX (full run of `scripts/run_sarima.py`)
-- Statistical tests between models (Wilcoxon on fold / station errors), ablation by feature family
+- Statistical tests against the other groups' models, ablation by feature family
 - Explainability (optional step of the protocol)

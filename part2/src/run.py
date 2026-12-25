@@ -15,6 +15,8 @@ def main():
  learning_curve()
  evaluate(dev,D[D.set=="test"],"test",0)
  consolidate()
+ from stats_tests import run as statistical_tests
+ statistical_tests()
  from report_builder import build
  build()
 if __name__=="__main__":main()

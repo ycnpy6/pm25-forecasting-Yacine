@@ -10,6 +10,7 @@ From this `part2/` folder:
 ```sh
 pip install -r requirements.txt
 python src/run.py              # full run, about 10-15 minutes; writes results/ and report/Part2_Report.pdf
+python src/stats_tests.py      # rerun only the Wilcoxon tests from existing results
 python src/report_builder.py   # rebuild only the PDF from existing results
 ```
 
@@ -32,8 +33,10 @@ statsmodels 0.14.6, scikit-learn 1.9.1 and reportlab 4.5.1.
 | final test (2025-01 to 2026-04, 9,221 rows) | 6.92 | 6.99 | 4.84 | 4.99 |
 
 Units: µg/m³. Selected orders: SARIMA (1,0,1), SARIMAX (0,0,0) + exogenous inputs, no weekly seasonality.
-R² ≈ 0 everywhere, and the two models cannot be separated (fold SD ≈ 2.9). The notebook gives the full
-interpretation.
+R² ≈ 0 everywhere. Paired Wilcoxon tests (`src/stats_tests.py`, Holm-corrected) find no significant
+difference in CV (five folds cannot give p < 0.0625), but SARIMA is significantly better on the final test, per
+date (p_Holm < 0.001) and per station (p_Holm = 0.014). The gain is small, about 0.1 µg/m³. The notebook gives
+the full interpretation.
 
 ## Data
 
@@ -79,6 +82,7 @@ represent station-specific variation.
 | `predictions.csv` | row-level predictions for every fold and the test period |
 | `monthly_rmse.csv`, `station_rmse.csv` | test RMSE per month and per station |
 | `Exploratory_Data.csv`, `Exploratory_temporal.csv` | development-set summary; lag-7 / ADF diagnostics per fold |
+| `statistical_tests.csv` | paired Wilcoxon tests SARIMA vs SARIMAX (folds, test dates, test stations), Holm-adjusted |
 | `errors.csv` | failed fits (empty when all fits succeed) |
 | `figures/` | ACF, PACF, scheme comparison, learning curve, test forecasts, training residuals |
 
@@ -87,7 +91,9 @@ trusted pickle files.
 
 ## Limitations
 
-The full prescribed hyperparameter grid, local perturbation experiments, station-specific models, formal
-statistical tests and explainability are not implemented here. Results should not be presented as fulfilling
+The full prescribed hyperparameter grid, local perturbation experiments, station-specific models, ablation
+and explainability are not implemented here. The written report `Part2_Report_SARIMA_SARIMAX.pdf` predates the
+statistical tests (they are in the notebook and in `report/Part2_Report.pdf`), and its note that the Windows /
+Python 3.14 environment was not verified is outdated: the archived results were regenerated there identically. Results should not be presented as fulfilling
 those requirements. The station-level pipeline in the root `src/sarima.py` / `scripts/run_sarima.py` is the
 starting point for station-specific models.
